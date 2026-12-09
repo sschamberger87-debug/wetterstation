@@ -45,22 +45,22 @@ html,body{margin:0;padding:0;height:100%;background:#0b0f14;color:#e8edf2;
 #nowTemp{font-size:13vmin;font-weight:200;line-height:1;letter-spacing:-.6vmin;}
 #nowDesc{font-size:3vmin;margin-top:.6vmin;}
 #details{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:auto;padding-top:1.5vmin;}
-.det{width:50%;box-sizing:border-box;padding:.45vmin 0;font-size:2.3vmin;}
+.det{width:33.3%;box-sizing:border-box;padding:.45vmin .6vmin .45vmin 0;font-size:2.1vmin;}
 .det b{display:block;font-size:1.6vmin;font-weight:500;color:#7d8a99;text-transform:uppercase;letter-spacing:.15vmin;margin-bottom:.2vmin;}
 
 #doom{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;}
 #doomTitle{font-size:1.9vmin;text-transform:uppercase;letter-spacing:.3vmin;color:#7d8a99;}
 #doomTop{-webkit-align-items:baseline;align-items:baseline;margin-top:.4vmin;}
-#doomVal{font-size:11vmin;font-weight:700;line-height:1;margin-right:1.6vmin;}
+#doomVal{font-size:9vmin;font-weight:700;line-height:1;margin-right:1.6vmin;}
 #doomOf{font-size:2.4vmin;color:#5d6b7a;}
 #doomLabel{font-size:2.6vmin;font-weight:600;margin-top:.6vmin;}
 #doomSub{font-size:2vmin;color:#8a97a6;margin-top:.3vmin;min-height:2.4vmin;}
-#gauge{position:relative;height:1.4vmin;border-radius:.7vmin;margin:1.6vmin 0 1.2vmin;
+#gauge{position:relative;height:1.4vmin;border-radius:.7vmin;margin:1.4vmin 0 .8vmin;
   background:-webkit-linear-gradient(left,#2ecc71 0%,#f1c40f 30%,#ff8c42 55%,#ff3b3b 75%,#a64dff 100%);
   background:linear-gradient(to right,#2ecc71 0%,#f1c40f 30%,#ff8c42 55%,#ff3b3b 75%,#a64dff 100%);}
 #marker{position:absolute;top:-.9vmin;width:.6vmin;height:3.2vmin;margin-left:-.3vmin;background:#fff;border-radius:.3vmin;
   box-shadow:0 0 1vmin rgba(255,255,255,.7);-webkit-transition:left 1.5s;transition:left 1.5s;left:0;}
-.fac{-webkit-align-items:center;align-items:center;padding:.55vmin 0;font-size:2vmin;}
+.fac{-webkit-align-items:center;align-items:center;padding:.4vmin 0;font-size:2vmin;}
 .fac .nm{width:22%;}
 .fac .bar{width:20%;height:.9vmin;background:#233040;border-radius:.45vmin;margin-right:1.6vmin;overflow:hidden;}
 .fac .bar i{display:block;height:100%;width:0;border-radius:.45vmin;-webkit-transition:width 1.5s;transition:width 1.5s;}
@@ -77,10 +77,45 @@ html,body{margin:0;padding:0;height:100%;background:#0b0f14;color:#e8edf2;
 #days .cell .t{font-size:2.1vmin;color:#c3ccd6;}
 #days .lo{color:#7d8a99;}
 
-/* Nachtmodus: gedimmt, schont Akku und Bildschirm */
-body.night #app{opacity:.55;}
-body.night .card{background:#0e131a;}
-body.night #nowTemp,body.night #clock{color:#b9c4cf;}
+/* Amtliche Warnungen (DWD) */
+#warn{display:none;border-radius:1.6vmin;padding:1.3vmin 2.4vmin;margin-bottom:1.6vmin;font-size:2.3vmin;
+  -webkit-align-items:center;align-items:center;}
+#warn .wi{font-size:3.4vmin;margin-right:1.6vmin;}
+#warn .wt{font-weight:700;}
+#warn .wm{opacity:.85;font-size:1.9vmin;margin-top:.2vmin;}
+.sev-minor{background:#3d3510;color:#ffe680;}
+.sev-moderate{background:#4a2a0c;color:#ffc285;}
+.sev-severe{background:#4d1212;color:#ff9c9c;}
+.sev-extreme{background:#3a1250;color:#e0b3ff;}
+
+/* Hochformat: Karten untereinander */
+@media (orientation: portrait) {
+  #main{-webkit-flex-direction:column;flex-direction:column;}
+  #now{-webkit-flex:none;flex:none;margin-right:0;margin-bottom:1.8vmin;}
+  #details{margin-top:1.4vmin;}
+  .det{width:25%;}
+  #doom{-webkit-flex:1;flex:1;-webkit-flex-direction:row;flex-direction:row;-webkit-align-items:center;align-items:center;}
+  #doomHead{width:38%;margin-right:3vmin;}
+  #doomVal{font-size:13vmin;}
+  .det{width:25%;font-size:2.3vmin;}
+  #factors{-webkit-flex:1;flex:1;min-width:0;}
+  .fac{padding:.9vmin 0;font-size:2.2vmin;}
+  .fac .nm{width:20%;}
+  .fac .bar{width:18%;}
+  .fac .tx{white-space:normal;}
+}
+
+/* Nachtansicht: nur das Nötigste, gedämpftes Rot auf Schwarz */
+#night{display:none;position:absolute;top:0;left:0;right:0;bottom:0;background:#000;color:#8c2a1e;
+  text-align:center;-webkit-transition:-webkit-transform 3s;transition:transform 3s;}
+#night .box{position:absolute;top:50%;left:0;right:0;-webkit-transform:translateY(-50%);transform:translateY(-50%);}
+#nClock{font-size:30vmin;font-weight:200;line-height:1;letter-spacing:-1vmin;}
+#nWx{font-size:5vmin;margin-top:3vmin;}
+#nDoom{font-size:3.2vmin;margin-top:2.4vmin;color:#6e2218;}
+#nWarn{font-size:3vmin;margin-top:2.4vmin;color:#a8402a;}
+#nHint{position:absolute;bottom:2vmin;left:0;right:0;font-size:1.8vmin;color:#3a120c;}
+body.night #app{display:none;}
+body.night #night{display:block;}
 </style>
 </head>
 <body>
@@ -96,6 +131,8 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
     </div>
   </div>
 
+  <div id="warn" class="row"></div>
+
   <div id="main" class="row">
     <div id="now" class="card">
       <div id="nowTop" class="row">
@@ -108,17 +145,29 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
       <div id="details"></div>
     </div>
     <div id="doom" class="card">
-      <div id="doomTitle">Weltuntergangsindex</div>
-      <div id="doomTop" class="row"><div id="doomVal">--</div><div id="doomOf">/ 100</div></div>
-      <div id="doomLabel"></div>
-      <div id="doomSub"></div>
-      <div id="gauge"><div id="marker"></div></div>
+      <div id="doomHead">
+        <div id="doomTitle">Weltuntergangsindex</div>
+        <div id="doomTop" class="row"><div id="doomVal">--</div><div id="doomOf">/ 100</div></div>
+        <div id="doomLabel"></div>
+        <div id="doomSub"></div>
+        <div id="gauge"><div id="marker"></div></div>
+      </div>
       <div id="factors"></div>
     </div>
   </div>
 
   <div id="hours" class="card row"></div>
   <div id="days" class="card row"></div>
+</div>
+
+<div id="night">
+  <div class="box">
+    <div id="nClock">--:--</div>
+    <div id="nWx"></div>
+    <div id="nDoom"></div>
+    <div id="nWarn"></div>
+  </div>
+  <div id="nHint">Antippen zeigt eine Minute lang alles</div>
 </div>
 
 <script>
@@ -135,7 +184,86 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
   var WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
   var MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
 
-  var state = { wx: null, air: null, kp: null, quakes: null, lastOk: 0, errors: {} };
+  var state = { wx: null, air: null, kp: null, quakes: null, alerts: null, lastOk: 0, isNight: false, wakeUntil: 0 };
+
+  // ISO-Zeit wie "2026-12-09T23:00:00+00:00" sicher in Millisekunden umrechnen (auch für alte Safari-Versionen)
+  function parseIso(s) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?(?:\.\d+)?(Z|([+-])(\d\d):?(\d\d))?$/.exec(s || '');
+    if (!m) return NaN;
+    var t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+    if (m[8]) t -= (m[8] === '-' ? -1 : 1) * ((+m[9]) * 60 + (+m[10])) * 60000;
+    return t;
+  }
+
+  /* ---------- Amtliche Warnungen (Deutscher Wetterdienst über Bright Sky) ---------- */
+  var SEV = { minor: [1, 'Wetterwarnung', 0.25], moderate: [2, 'Markante Wetterwarnung', 0.5], severe: [3, 'Unwetterwarnung', 0.8], extreme: [4, 'Extreme Unwetterwarnung', 1] };
+  function activeAlerts() {
+    var a = state.alerts || [], now = Date.now(), out = [];
+    for (var i = 0; i < a.length; i++) {
+      var exp = parseIso(a[i].expires);
+      if (!isNaN(exp) && exp < now) continue;
+      if (!SEV[a[i].severity]) continue;
+      out.push(a[i]);
+    }
+    out.sort(function (x, y) { return SEV[y.severity][0] - SEV[x.severity][0]; });
+    return out;
+  }
+  function niceEvent(s) { s = String(s || '').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function whenText(ms) {
+    if (isNaN(ms)) return '';
+    var d = new Date(ms), today = new Date();
+    // Mitternacht am Ende des heutigen Tages als "24:00" statt "Do 00:00"
+    if (d.getHours() === 0 && d.getMinutes() === 0 && new Date(ms - 1).toDateString() === today.toDateString()) return '24:00';
+    var sameDay = d.toDateString() === today.toDateString();
+    return (sameDay ? '' : WEEKDAYS[d.getDay()] + ' ') + hm(d);
+  }
+
+  /* ---------- Erdbebenorte auf Deutsch ---------- */
+  var GEO = [
+    ['Papua New Guinea', 'Papua-Neuguinea'], ['New Zealand', 'Neuseeland'], ['Solomon Islands', 'Salomonen'],
+    ['Philippines', 'Philippinen'], ['Indonesia', 'Indonesien'], ['Japan region', 'Region Japan'], ['Mexico', 'Mexiko'],
+    ['Turkey', 'Türkei'], ['Türkiye', 'Türkei'], ['Greece', 'Griechenland'], ['Italy', 'Italien'], ['Russia', 'Russland'],
+    ['India', 'Indien'], ['Argentina', 'Argentinien'], ['Fiji', 'Fidschi'], ['Iceland', 'Island'], ['Mid-Atlantic Ridge', 'Mittelatlantischer Rücken'],
+    ['Kermadec Islands', 'Kermadec-Inseln'], ['Aleutian Islands', 'Aleuten'], ['South Sandwich Islands', 'Südliche Sandwichinseln'],
+    ['Northern Mariana Islands', 'Nördliche Marianen'], ['Ecuador', 'Ecuador'], ['Colombia', 'Kolumbien'], ['Bolivia', 'Bolivien'],
+    ['China', 'China'], ['Taiwan', 'Taiwan'], ['Cyprus', 'Zypern'], ['Albania', 'Albanien'], ['Romania', 'Rumänien'],
+    ['Spain', 'Spanien'], ['Portugal', 'Portugal'], ['Morocco', 'Marokko'], ['Algeria', 'Algerien'], ['Pakistan', 'Pakistan'],
+    ['Myanmar', 'Myanmar'], ['Nepal', 'Nepal'], ['Kazakhstan', 'Kasachstan'], ['Tajikistan', 'Tadschikistan'], ['Kyrgyzstan', 'Kirgisistan'],
+    ['Peru', 'Peru'], ['Chile', 'Chile'], ['Tonga', 'Tonga'], ['Vanuatu', 'Vanuatu'], ['Alaska', 'Alaska'], ['Hawaii', 'Hawaii'],
+    ['CA', 'Kalifornien'], ['California', 'Kalifornien'], ['region', 'Region'], ['south of', 'südlich von'], ['north of', 'nördlich von'],
+    ['east of', 'östlich von'], ['west of', 'westlich von'], ['off the coast of', 'vor der Küste von'], ['near the coast of', 'nahe der Küste von']
+  ];
+  function quakePlace(p) {
+    p = String(p || '');
+    // "270 km SE of Attu Station, Alaska" -> "Alaska"
+    var c = p.lastIndexOf(', ');
+    if (c > -1) p = p.slice(c + 2);
+    else p = p.replace(/^\d+\s*km\s+[NSEW]{1,3}\s+of\s+/, '');
+    for (var i = 0; i < GEO.length; i++) {
+      if (p === GEO[i][0]) return GEO[i][1];
+      p = p.replace(new RegExp('\\b' + GEO[i][0] + '\\b'), GEO[i][1]);
+    }
+    return p;
+  }
+  function thousands(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+  /* ---------- Pollen ---------- */
+  var POLLEN = [['alder_pollen', 'Erle'], ['birch_pollen', 'Birke'], ['grass_pollen', 'Gräser'], ['mugwort_pollen', 'Beifuß'], ['ragweed_pollen', 'Ambrosia']];
+  function pollenInfo() {
+    var c = state.air && state.air.current;
+    if (!c) return null;
+    var best = null, any = false;
+    for (var i = 0; i < POLLEN.length; i++) {
+      var v = c[POLLEN[i][0]];
+      if (v == null) continue;
+      any = true;
+      if (!best || v > best.v) best = { v: v, name: POLLEN[i][1] };
+    }
+    if (!any) return null;
+    if (!best || best.v < 1) return { text: 'keine', score: 0 };
+    var lvl = best.v < 10 ? 'gering' : best.v < 50 ? 'mäßig' : best.v < 200 ? 'hoch' : 'sehr hoch';
+    return { text: best.name + ' ' + lvl, score: clamp((best.v - 10) / 300) };
+  }
 
   function $(id) { return document.getElementById(id); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -266,6 +394,8 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
         [ice ? 0.6 : 0, 'Glatteisgefahr'],
         [heavySnow ? 0.5 : 0, 'Starker Schneefall']
       ];
+      var al = activeAlerts();
+      if (al.length) parts.push([SEV[al[0].severity][2], 'DWD: ' + niceEvent(al[0].event_de)]);
       parts.sort(function (a, b) { return b[0] - a[0]; });
       var ws = clamp(parts[0][0] + 0.3 * parts[1][0]);
       var wtxt = parts[0][0] > 0.05 ? parts[0][1] : 'Böen bis ' + de(gust) + ' km/h, nichts Wildes';
@@ -276,7 +406,9 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
     if (state.air && state.air.current && state.air.current.european_aqi != null) {
       var aqi = state.air.current.european_aqi;
       var aqiTxt = aqi <= 20 ? 'sehr gut' : aqi <= 40 ? 'gut' : aqi <= 60 ? 'mäßig' : aqi <= 80 ? 'schlecht' : aqi <= 100 ? 'sehr schlecht' : 'extrem schlecht';
-      f.push({ name: 'Luft', w: 15, s: clamp((aqi - 20) / 80), txt: 'AQI ' + de(aqi) + ' – ' + aqiTxt });
+      var pol = pollenInfo(), ls = clamp((aqi - 20) / 80), ltxt = 'AQI ' + de(aqi) + ' – ' + aqiTxt;
+      if (pol && pol.score > 0) { ls = Math.max(ls, pol.score); ltxt += ' · Pollen: ' + pol.text; }
+      f.push({ name: 'Luft', w: 15, s: ls, txt: ltxt });
     } else f.push({ name: 'Luft', w: 15, s: null, txt: 'keine Daten' });
 
     // 3) Weltraum (Gewicht 15): geomagnetischer Kp-Index
@@ -288,16 +420,16 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
 
     // 4) Erde (Gewicht 20): stärkstes Beben weltweit (24 h) und Beben in der Nähe
     if (state.quakes) {
-      var feats = state.quakes.features || [], maxM = 0, maxPlace = '', near = null;
+      var feats = state.quakes.features || [], maxM = 0, maxPlace = '', maxKm = 0, near = null;
       for (var j = 0; j < feats.length; j++) {
         var p = feats[j].properties, g = feats[j].geometry.coordinates;
-        if (p.mag > maxM) { maxM = p.mag; maxPlace = p.place || ''; }
         var dkm = distanceKm(LOC.lat, LOC.lon, g[1], g[0]);
-        if (dkm < 800 && (!near || p.mag > near.mag)) near = { mag: p.mag, km: dkm };
+        if (p.mag > maxM) { maxM = p.mag; maxPlace = quakePlace(p.place); maxKm = dkm; }
+        if (dkm < 800 && (!near || p.mag > near.mag)) near = { mag: p.mag, km: dkm, place: quakePlace(p.place) };
       }
       var es = clamp((maxM - 5) / 3) + (near ? 0.4 : 0);
-      var etxt = feats.length ? 'M' + de(maxM, 1) + ' ' + maxPlace : 'keine starken Beben';
-      if (near) etxt = 'M' + de(near.mag, 1) + ' nur ' + de(near.km) + ' km entfernt!';
+      var etxt = feats.length ? 'M' + de(maxM, 1) + ' · ' + maxPlace + ' · ' + thousands(maxKm) + ' km entfernt' : 'keine starken Beben';
+      if (near) etxt = 'M' + de(near.mag, 1) + ' · ' + near.place + ' · nur ' + thousands(near.km) + ' km entfernt!';
       f.push({ name: 'Erde', w: 20, s: clamp(es), txt: etxt });
     } else f.push({ name: 'Erde', w: 20, s: null, txt: 'keine Daten' });
 
@@ -329,6 +461,7 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
   /* ---------- Anzeige ---------- */
   function renderClock() {
     var d = new Date();
+    if (document.body.className === 'night') $('nClock').innerHTML = hm(d);
     $('clock').innerHTML = hm(d);
     $('date').innerHTML = WEEKDAYS_LONG[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()];
   }
@@ -357,15 +490,16 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
     var sr = new Date(d.sunrise[0] * 1000), ss = new Date(d.sunset[0] * 1000);
     var aqi = state.air && state.air.current ? state.air.current.european_aqi : null;
     var pm = state.air && state.air.current ? state.air.current.pm2_5 : null;
+    var pol = pollenInfo();
     var det = [
-      ['Wind', de(c.wind_speed_10m) + ' km/h ' + compass(c.wind_direction_10m)],
-      ['Böen', de(c.wind_gusts_10m) + ' km/h'],
+      ['Wind', de(c.wind_speed_10m) + ' km/h ' + compass(c.wind_direction_10m) + ' · Böen ' + de(c.wind_gusts_10m)],
+      ['Heute', de(d.temperature_2m_max[0]) + '° / ' + de(d.temperature_2m_min[0]) + '° · 💧' + de(d.precipitation_probability_max[0] || 0) + ' %'],
       ['Luftfeuchte', de(c.relative_humidity_2m) + ' %'],
       ['Luftdruck', de(c.pressure_msl) + ' hPa'],
-      ['Heute', de(d.temperature_2m_max[0]) + '° / ' + de(d.temperature_2m_min[0]) + '° · Regen ' + de(d.precipitation_probability_max[0] || 0) + ' %'],
       ['UV-Index', h.uv_index ? de(h.uv_index[hi] || 0, 1) + ' (max ' + de(d.uv_index_max[0] || 0, 1) + ')' : '–'],
-      ['Sonne', '↑ ' + hm(sr) + '   ↓ ' + hm(ss)],
-      ['Luftqualität', aqi != null ? 'AQI ' + de(aqi) + (pm != null ? ' · PM2,5 ' + de(pm) : '') : '–']
+      ['Sonne', '↑ ' + hm(sr) + '  ↓ ' + hm(ss)],
+      ['Luftqualität', aqi != null ? 'AQI ' + de(aqi) + (pm != null ? ' · PM2,5 ' + de(pm) : '') : '–'],
+      ['Pollen', pol ? pol.text : '–']
     ];
     var html = '';
     for (var k = 0; k < det.length; k++) html += '<div class="det"><b>' + det[k][0] + '</b>' + det[k][1] + '</div>';
@@ -398,7 +532,47 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
     for (var q = 0; q < d.sunrise.length; q++) {
       if (tNow >= d.sunrise[q] * 1000 - 1800000 && tNow <= d.sunset[q] * 1000 + 1800000) { night = false; break; }
     }
+    state.isNight = night;
+    applyNight();
+  }
+
+  /* ---------- Nachtansicht ---------- */
+  var FORCE_NIGHT = parseQuery().nacht === '1';
+  function applyNight() {
+    var night = (state.isNight || FORCE_NIGHT) && Date.now() > state.wakeUntil;
     document.body.className = night ? 'night' : '';
+    if (night) renderNight();
+  }
+  function renderNight() {
+    var d = new Date();
+    $('nClock').innerHTML = hm(d);
+    var wx = state.wx;
+    if (wx) {
+      var w = wmo(wx.current.weather_code, wx.current.is_day);
+      $('nWx').innerHTML = de(wx.current.temperature_2m) + '° · ' + esc(w.text);
+    }
+    var r = computeDoom();
+    $('nDoom').innerHTML = r.value != null ? 'Weltuntergangsindex ' + r.value + ' · ' + level(r.value)[1] : '';
+    var al = activeAlerts();
+    $('nWarn').innerHTML = al.length ? '⚠︎ ' + esc(niceEvent(al[0].event_de)) + ' bis ' + whenText(parseIso(al[0].expires)) : '';
+  }
+
+  /* ---------- Warnband ---------- */
+  function renderWarn() {
+    var el = $('warn'), al = activeAlerts();
+    if (!al.length) { el.style.display = 'none'; return; }
+    var a = al[0], sev = SEV[a.severity];
+    var on = parseIso(a.onset), ex = parseIso(a.expires);
+    var time = (on > Date.now() ? 'ab ' + whenText(on) + ' ' : '') + 'bis ' + whenText(ex);
+    var more = al.length > 1 ? ' · +' + (al.length - 1) + ' weitere: ' : '';
+    for (var i = 1; i < al.length && i < 3; i++) more += (i > 1 ? ', ' : '') + niceEvent(al[i].event_de);
+    el.className = 'row sev-' + a.severity;
+    el.innerHTML = '<div class="wi">⚠️</div><div class="grow"><div><span class="wt">' + esc(niceEvent(a.event_de)) +
+      '</span> · ' + sev[1] + ' (Stufe ' + sev[0] + ' von 4) · ' + time + '</div><div class="wm">' + esc(more.replace(/^ · /, '')) + '</div></div>';
+    el.style.display = '-webkit-flex';
+    el.style.display = 'flex';
+    if (el.style.display !== 'flex') el.style.display = '-webkit-flex';
+    if (!more) el.lastChild.lastChild.style.display = 'none';
   }
 
   function renderDoom() {
@@ -420,7 +594,7 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
     $('marker').style.left = Math.max(0, Math.min(100, r.value)) + '%';
   }
 
-  function renderAll() { renderWeather(); renderDoom(); renderStatus(); }
+  function renderAll() { renderWeather(); renderWarn(); renderDoom(); renderStatus(); applyNight(); }
 
   /* ---------- Daten holen ---------- */
   function q(lat, lon) { return 'latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4); }
@@ -439,8 +613,12 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
       if (cb) cb(err);
       renderAll();
     });
-    getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + q(LOC.lat, LOC.lon) + '&current=european_aqi,pm2_5,pm10&timezone=auto',
+    getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + q(LOC.lat, LOC.lon) +
+      '&current=european_aqi,pm2_5,pm10,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,ragweed_pollen&timezone=auto',
       function (err, data) { if (!err && data) state.air = data; renderAll(); });
+    // Amtliche Warnungen gibt es nur für Deutschland
+    getJSON('https://api.brightsky.dev/alerts?lat=' + LOC.lat.toFixed(4) + '&lon=' + LOC.lon.toFixed(4),
+      function (err, data) { if (!err && data && data.alerts) state.alerts = data.alerts; else if (!err) state.alerts = []; renderAll(); });
   }
 
   function fetchExtras() {
@@ -481,6 +659,10 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
     var x = Math.round(Math.random() * 12 - 6), y = Math.round(Math.random() * 12 - 6);
     var t = 'translate(' + x + 'px,' + y + 'px)';
     $('app').style.webkitTransform = t; $('app').style.transform = t;
+    // nachts darf die Uhr weiter wandern, damit sich die Ziffern nicht einbrennen
+    var nx = Math.round(Math.random() * 60 - 30), ny = Math.round(Math.random() * 60 - 30);
+    var nt = 'translate(' + nx + 'px,' + ny + 'px)';
+    $('night').style.webkitTransform = nt; $('night').style.transform = nt;
   }
   // Alle 6 Stunden neu laden, aber nur wenn das Netz geht (sonst bliebe der Bildschirm leer)
   function safeReload() {
@@ -493,6 +675,12 @@ body.night #nowTemp,body.night #clock{color:#b9c4cf;}
   loadLocation();
   showPlace();
   $('place').onclick = changePlace;
+  // Nachts: Antippen zeigt eine Minute lang die volle Ansicht
+  $('night').onclick = function () {
+    state.wakeUntil = Date.now() + 60000;
+    applyNight();
+    setTimeout(applyNight, 60500);
+  };
   try { var cached = store.get('ws_cache_wx'); if (cached) state.wx = JSON.parse(cached); } catch (e) {}
   renderClock();
   renderAll();
