@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Wetter">
+<title>Wetterstation</title>
+<!--
+  Wetterstation mit Weltuntergangsindex
+  Absichtlich in altem JavaScript (ES5) und ohne CSS-Grid geschrieben,
+  damit es auch auf alten iPads (iOS 9 bis 12) läuft.
+  Datenquellen (alle frei, ohne Schlüssel):
+    Wetter + Luft: Open-Meteo   Weltraumwetter: NOAA SWPC   Erdbeben: USGS
+  Ort ändern: auf den Ortsnamen oben links tippen.
+  Oder per Adresse: index.html?lat=48.14&lon=11.58&name=München
+-->
+<style>
+html,body{margin:0;padding:0;height:100%;background:#0b0f14;color:#e8edf2;
+  font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  -webkit-text-size-adjust:100%;overflow:hidden;-webkit-user-select:none;user-select:none;}
+#app{position:absolute;top:0;left:0;right:0;bottom:0;padding:2.4vmin 3vmin;box-sizing:border-box;
+  display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+  -webkit-transition:-webkit-transform 3s,opacity 3s;transition:transform 3s,opacity 3s;}
+.row{display:-webkit-flex;display:flex;}
+.grow{-webkit-flex:1;flex:1;}
+.card{background:#141b24;border-radius:1.6vmin;padding:2vmin 2.4vmin;box-sizing:border-box;}
+.muted{color:#8a97a6;}
+.small{font-size:1.9vmin;}
+
+/* Kopf */
+#head{-webkit-align-items:flex-end;align-items:flex-end;margin-bottom:1.8vmin;}
+#place{font-size:3.6vmin;font-weight:600;cursor:pointer;}
+#place span{font-size:2vmin;color:#5d6b7a;font-weight:400;margin-left:1vmin;}
+#status{font-size:1.8vmin;margin-top:.4vmin;}
+#clock{font-size:9vmin;font-weight:200;line-height:1;text-align:right;letter-spacing:-.2vmin;}
+#date{font-size:2.2vmin;text-align:right;color:#8a97a6;margin-top:.4vmin;}
+
+/* Hauptbereich */
+#main{-webkit-flex:1;flex:1;min-height:0;}
+#now{-webkit-flex:1.15;flex:1.15;margin-right:2vmin;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;}
+#nowTop{-webkit-align-items:center;align-items:center;}
+#nowIcon{font-size:11vmin;line-height:1;margin-right:2.5vmin;}
+#nowTemp{font-size:13vmin;font-weight:200;line-height:1;letter-spacing:-.6vmin;}
+#nowDesc{font-size:3vmin;margin-top:.6vmin;}
+#details{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:auto;padding-top:1.5vmin;}
+.det{width:50%;box-sizing:border-box;padding:.45vmin 0;font-size:2.3vmin;}
+.det b{display:block;font-size:1.6vmin;font-weight:500;color:#7d8a99;text-transform:uppercase;letter-spacing:.15vmin;margin-bottom:.2vmin;}
+
+#doom{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;}
+#doomTitle{font-size:1.9vmin;text-transform:uppercase;letter-spacing:.3vmin;color:#7d8a99;}
+#doomTop{-webkit-align-items:baseline;align-items:baseline;margin-top:.4vmin;}
+#doomVal{font-size:11vmin;font-weight:700;line-height:1;margin-right:1.6vmin;}
+#doomOf{font-size:2.4vmin;color:#5d6b7a;}
+#doomLabel{font-size:2.6vmin;font-weight:600;margin-top:.6vmin;}
+#doomSub{font-size:2vmin;color:#8a97a6;margin-top:.3vmin;min-height:2.4vmin;}
+#gauge{position:relative;height:1.4vmin;border-radius:.7vmin;margin:1.6vmin 0 1.2vmin;
+  background:-webkit-linear-gradient(left,#2ecc71 0%,#f1c40f 30%,#ff8c42 55%,#ff3b3b 75%,#a64dff 100%);
+  background:linear-gradient(to right,#2ecc71 0%,#f1c40f 30%,#ff8c42 55%,#ff3b3b 75%,#a64dff 100%);}
+#marker{position:absolute;top:-.9vmin;width:.6vmin;height:3.2vmin;margin-left:-.3vmin;background:#fff;border-radius:.3vmin;
+  box-shadow:0 0 1vmin rgba(255,255,255,.7);-webkit-transition:left 1.5s;transition:left 1.5s;left:0;}
+.fac{-webkit-align-items:center;align-items:center;padding:.55vmin 0;font-size:2vmin;}
+.fac .nm{width:22%;}
+.fac .bar{width:20%;height:.9vmin;background:#233040;border-radius:.45vmin;margin-right:1.6vmin;overflow:hidden;}
+.fac .bar i{display:block;height:100%;width:0;border-radius:.45vmin;-webkit-transition:width 1.5s;transition:width 1.5s;}
+.fac .tx{-webkit-flex:1;flex:1;color:#8a97a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Stunden und Tage */
+#hours,#days{margin-top:1.5vmin;padding-top:1.4vmin;padding-bottom:1.4vmin;}
+.cell{-webkit-flex:1;flex:1;text-align:center;}
+.cell .t{font-size:1.9vmin;color:#7d8a99;}
+.cell .i{font-size:4vmin;line-height:1.25;}
+.cell .v{font-size:2.4vmin;}
+.cell .p{font-size:1.7vmin;color:#5fa8ff;min-height:2vmin;}
+#days .cell .i{font-size:4.6vmin;}
+#days .cell .t{font-size:2.1vmin;color:#c3ccd6;}
+#days .lo{color:#7d8a99;}
+
+/* Nachtmodus: gedimmt, schont Akku und Bildschirm */
+body.night #app{opacity:.55;}
+body.night .card{background:#0e131a;}
+body.night #nowTemp,body.night #clock{color:#b9c4cf;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="head" class="row">
+    <div class="grow">
+      <div id="place">…<span>ändern</span></div>
+      <div id="status" class="muted">Lade Daten …</div>
+    </div>
+    <div>
+      <div id="clock">--:--</div>
+      <div id="date"></div>
+    </div>
+  </div>
+
+  <div id="main" class="row">
+    <div id="now" class="card">
+      <div id="nowTop" class="row">
+        <div id="nowIcon">·</div>
+        <div>
+          <div id="nowTemp">--°</div>
+          <div id="nowDesc" class="muted"></div>
+        </div>
+      </div>
+      <div id="details"></div>
+    </div>
+    <div id="doom" class="card">
+      <div id="doomTitle">Weltuntergangsindex</div>
+      <div id="doomTop" class="row"><div id="doomVal">--</div><div id="doomOf">/ 100</div></div>
+      <div id="doomLabel"></div>
+      <div id="doomSub"></div>
+      <div id="gauge"><div id="marker"></div></div>
+      <div id="factors"></div>
+    </div>
+  </div>
+
+  <div id="hours" class="card row"></div>
+  <div id="days" class="card row"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Einstellungen ---------- */
+  var LOC = { lat: 52.52, lon: 13.405, name: 'Berlin' };
+  var WEATHER_EVERY = 10 * 60 * 1000;   // Wetter + Luft alle 10 Minuten
+  var EXTRA_EVERY   = 15 * 60 * 1000;   // Weltraum + Erdbeben alle 15 Minuten
+  var RELOAD_EVERY  = 6 * 60 * 60 * 1000; // Seite alle 6 Stunden frisch laden (gegen Speicherlecks)
+
+  var WEEKDAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+  var WEEKDAYS_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  var MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+
+  var state = { wx: null, air: null, kp: null, quakes: null, lastOk: 0, errors: {} };
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function hm(d) { return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function clamp(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function de(x, digits) { return x.toFixed(digits || 0).replace(/^-(0[.,]?0*)$/, '$1').replace('.', ','); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var store = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  function parseQuery() {
+    var r = {}, s = location.search.replace(/^\?/, '');
+    if (!s) return r;
+    var parts = s.split('&');
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split('=');
+      try { r[decodeURIComponent(kv[0])] = decodeURIComponent((kv[1] || '').replace(/\+/g, ' ')); } catch (e) {}
+    }
+    return r;
+  }
+
+  function loadLocation() {
+    var q = parseQuery();
+    if (q.lat && q.lon) {
+      LOC = { lat: parseFloat(q.lat), lon: parseFloat(q.lon), name: q.name || 'Mein Ort' };
+      return;
+    }
+    var s = store.get('ws_loc');
+    if (s) { try { var o = JSON.parse(s); if (o && typeof o.lat === 'number') LOC = o; } catch (e) {} }
+  }
+
+  /* ---------- Netzwerk (XMLHttpRequest, läuft auch auf iOS 9) ---------- */
+  function getJSON(url, cb, triedHttp) {
+    var x = new XMLHttpRequest(), done = false;
+    function finish(err, data) { if (done) return; done = true; cb(err, data); }
+    try { x.open('GET', url, true); } catch (e) { finish(e); return; }
+    x.timeout = 25000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || done) return;
+      if (x.status >= 200 && x.status < 300) {
+        var d;
+        try { d = JSON.parse(x.responseText); } catch (e) { finish(e); return; }
+        finish(null, d);
+      } else if (x.status === 0 && !triedHttp && location.protocol !== 'https:' && url.indexOf('https:') === 0) {
+        // Alte iPads scheitern manchmal an neueren Zertifikaten: einmal ohne https probieren.
+        done = true;
+        getJSON(url.replace('https:', 'http:'), cb, true);
+      } else {
+        finish(new Error('HTTP ' + x.status));
+      }
+    };
+    x.ontimeout = function () { finish(new Error('Zeitüberschreitung')); };
+    x.send();
+  }
+
+  /* ---------- Wettercodes (WMO) ---------- */
+  var WMO = {
+    0: ['Klar', '☀️', '🌙'], 1: ['Überwiegend klar', '🌤', '🌙'], 2: ['Teilweise bewölkt', '⛅️', '☁️'], 3: ['Bedeckt', '☁️', '☁️'],
+    45: ['Nebel', '🌫', '🌫'], 48: ['Reifnebel', '🌫', '🌫'],
+    51: ['Leichter Niesel', '🌦', '🌧'], 53: ['Niesel', '🌦', '🌧'], 55: ['Starker Niesel', '🌧', '🌧'],
+    56: ['Gefrierender Niesel', '🌧', '🌧'], 57: ['Gefrierender Niesel', '🌧', '🌧'],
+    61: ['Leichter Regen', '🌦', '🌧'], 63: ['Regen', '🌧', '🌧'], 65: ['Starker Regen', '🌧', '🌧'],
+    66: ['Gefrierender Regen', '🌧', '🌧'], 67: ['Gefrierender Regen', '🌧', '🌧'],
+    71: ['Leichter Schneefall', '🌨', '🌨'], 73: ['Schneefall', '🌨', '🌨'], 75: ['Starker Schneefall', '❄️', '❄️'], 77: ['Schneegriesel', '🌨', '🌨'],
+    80: ['Leichte Schauer', '🌦', '🌧'], 81: ['Schauer', '🌧', '🌧'], 82: ['Heftige Schauer', '🌧', '🌧'],
+    85: ['Schneeschauer', '🌨', '🌨'], 86: ['Starke Schneeschauer', '❄️', '❄️'],
+    95: ['Gewitter', '⛈', '⛈'], 96: ['Gewitter mit Hagel', '⛈', '⛈'], 99: ['Schweres Gewitter mit Hagel', '⛈', '⛈']
+  };
+  function wmo(code, isDay) {
+    var w = WMO[code] || ['Unbekannt', '❔', '❔'];
+    return { text: w[0], icon: isDay === 0 ? w[2] : w[1] };
+  }
+  function compass(deg) {
+    var d = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+    return d[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+  }
+
+  /* ---------- Mond ---------- */
+  function moon(now) {
+    var syn = 29.530588853;
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var age = ((now.getTime() - ref) / 86400000) % syn;
+    if (age < 0) age += syn;
+    var ph = age / syn;
+    var illum = (1 - Math.cos(2 * Math.PI * ph)) / 2;
+    var names = [['Neumond', '🌑'], ['Zunehmende Sichel', '🌒'], ['Erstes Viertel', '🌓'], ['Zunehmender Mond', '🌔'],
+                 ['Vollmond', '🌕'], ['Abnehmender Mond', '🌖'], ['Letztes Viertel', '🌗'], ['Abnehmende Sichel', '🌘']];
+    var n = names[Math.round(ph * 8) % 8];
+    return { phase: ph, illum: illum, name: n[0], icon: n[1] };
+  }
+
+  function distanceKm(lat1, lon1, lat2, lon2) {
+    var r = Math.PI / 180;
+    var a = Math.sin((lat2 - lat1) * r / 2), b = Math.sin((lon2 - lon1) * r / 2);
+    var h = a * a + Math.cos(lat1 * r) * Math.cos(lat2 * r) * b * b;
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  /* ---------- Weltuntergangsindex ---------- */
+  function computeDoom() {
+    var now = new Date();
+    var f = [];
+
+    // 1) Wetter (Gewicht 40): schlimmster Faktor der nächsten 24 Stunden
+    if (state.wx) {
+      var h = state.wx.hourly, t0 = now.getTime() / 1000, end = t0 + 24 * 3600;
+      var gust = 0, tmax = -99, tmin = 99, rain = 0, thunder = 0, ice = false, heavySnow = false;
+      for (var i = 0; i < h.time.length; i++) {
+        if (h.time[i] < t0 - 3600 || h.time[i] > end) continue;
+        var c = h.weather_code[i];
+        if (h.wind_gusts_10m[i] > gust) gust = h.wind_gusts_10m[i];
+        if (h.temperature_2m[i] > tmax) tmax = h.temperature_2m[i];
+        if (h.temperature_2m[i] < tmin) tmin = h.temperature_2m[i];
+        rain += h.precipitation[i] || 0;
+        if (c >= 95) thunder = Math.max(thunder, c >= 96 ? 0.9 : 0.7);
+        if (c === 56 || c === 57 || c === 66 || c === 67) ice = true;
+        if (c === 75 || c === 86) heavySnow = true;
+      }
+      var parts = [
+        [clamp((gust - 50) / 68), 'Böen bis ' + de(gust) + ' km/h'],
+        [thunder, 'Gewitter in Sicht'],
+        [clamp((tmax - 28) / 12), 'Hitze bis ' + de(tmax) + ' °C'],
+        [clamp((-5 - tmin) / 20), 'Frost bis ' + de(tmin) + ' °C'],
+        [clamp((rain - 10) / 40), de(rain) + ' mm Niederschlag'],
+        [ice ? 0.6 : 0, 'Glatteisgefahr'],
+        [heavySnow ? 0.5 : 0, 'Starker Schneefall']
+      ];
+      parts.sort(function (a, b) { return b[0] - a[0]; });
+      var ws = clamp(parts[0][0] + 0.3 * parts[1][0]);
+      var wtxt = parts[0][0] > 0.05 ? parts[0][1] : 'Böen bis ' + de(gust) + ' km/h, nichts Wildes';
+      f.push({ name: 'Wetter', w: 40, s: ws, txt: wtxt });
+    } else f.push({ name: 'Wetter', w: 40, s: null, txt: 'keine Daten' });
+
+    // 2) Luft (Gewicht 15): Europäischer Luftqualitätsindex
+    if (state.air && state.air.current && state.air.current.european_aqi != null) {
+      var aqi = state.air.current.european_aqi;
+      var aqiTxt = aqi <= 20 ? 'sehr gut' : aqi <= 40 ? 'gut' : aqi <= 60 ? 'mäßig' : aqi <= 80 ? 'schlecht' : aqi <= 100 ? 'sehr schlecht' : 'extrem schlecht';
+      f.push({ name: 'Luft', w: 15, s: clamp((aqi - 20) / 80), txt: 'AQI ' + de(aqi) + ' – ' + aqiTxt });
+    } else f.push({ name: 'Luft', w: 15, s: null, txt: 'keine Daten' });
+
+    // 3) Weltraum (Gewicht 15): geomagnetischer Kp-Index
+    if (state.kp != null) {
+      var kp = state.kp;
+      var kpTxt = kp < 4 ? 'ruhig' : kp < 5 ? 'unruhig' : kp < 6 ? 'Sturm G1' : kp < 7 ? 'Sturm G2' : kp < 8 ? 'Sturm G3' : kp < 9 ? 'Sturm G4' : 'Sturm G5';
+      f.push({ name: 'Sonne', w: 15, s: clamp((kp - 3) / 6), txt: 'Kp ' + de(kp, 1) + ' – ' + kpTxt });
+    } else f.push({ name: 'Sonne', w: 15, s: null, txt: 'keine Daten' });
+
+    // 4) Erde (Gewicht 20): stärkstes Beben weltweit (24 h) und Beben in der Nähe
+    if (state.quakes) {
+      var feats = state.quakes.features || [], maxM = 0, maxPlace = '', near = null;
+      for (var j = 0; j < feats.length; j++) {
+        var p = feats[j].properties, g = feats[j].geometry.coordinates;
+        if (p.mag > maxM) { maxM = p.mag; maxPlace = p.place || ''; }
+        var dkm = distanceKm(LOC.lat, LOC.lon, g[1], g[0]);
+        if (dkm < 800 && (!near || p.mag > near.mag)) near = { mag: p.mag, km: dkm };
+      }
+      var es = clamp((maxM - 5) / 3) + (near ? 0.4 : 0);
+      var etxt = feats.length ? 'M' + de(maxM, 1) + ' ' + maxPlace : 'keine starken Beben';
+      if (near) etxt = 'M' + de(near.mag, 1) + ' nur ' + de(near.km) + ' km entfernt!';
+      f.push({ name: 'Erde', w: 20, s: clamp(es), txt: etxt });
+    } else f.push({ name: 'Erde', w: 20, s: null, txt: 'keine Daten' });
+
+    // 5) Omen (Gewicht 10): Aberglaube mit Augenzwinkern
+    var m = moon(now), os = 0.05, otxt = m.icon + ' ' + m.name;
+    if (m.illum > 0.97) { os = 0.5; otxt = '🌕 Vollmond. Werwölfe möglich.'; }
+    else if (m.illum < 0.03) { os = 0.25; otxt = '🌑 Neumond. Verdächtig dunkel.'; }
+    if (now.getDate() === 13 && now.getDay() === 5) { os = 1; otxt = 'Freitag, der 13.! ' + m.icon; }
+    else if (now.getDay() === 1) { os = Math.max(os, 0.2); otxt += ' · Montag'; }
+    f.push({ name: 'Omen', w: 10, s: os, txt: otxt });
+
+    var sum = 0, wsum = 0;
+    for (var k = 0; k < f.length; k++) if (f[k].s != null) { sum += f[k].s * f[k].w; wsum += f[k].w; }
+    // Ohne Wetterdaten keinen Index zeigen: Omen allein wären nicht aussagekräftig
+    return { value: (wsum && state.wx) ? Math.round(sum / wsum * 100) : null, factors: f };
+  }
+
+  var LEVELS = [
+    [15, 'Entspannt', 'Die Welt dreht sich ganz normal weiter.', '#2ecc71'],
+    [30, 'Leicht bedenklich', 'Ein Regenschirm reicht völlig.', '#c8d82f'],
+    [45, 'Erhöhte Wachsamkeit', 'Konserven schon mal durchzählen.', '#f1c40f'],
+    [60, 'Ernst', 'Taschenlampe und Kerzen bereitlegen.', '#ff8c42'],
+    [75, 'Kritisch', 'Letzte Kaffeepause in Ruhe genießen.', '#ff3b3b'],
+    [101, 'Apokalypse', 'Es war schön mit euch.', '#a64dff']
+  ];
+  function level(v) { for (var i = 0; i < LEVELS.length; i++) if (v < LEVELS[i][0]) return LEVELS[i]; return LEVELS[LEVELS.length - 1]; }
+  function scoreColor(s) { return s < 0.2 ? '#2ecc71' : s < 0.4 ? '#f1c40f' : s < 0.6 ? '#ff8c42' : s < 0.8 ? '#ff3b3b' : '#a64dff'; }
+
+  /* ---------- Anzeige ---------- */
+  function renderClock() {
+    var d = new Date();
+    $('clock').innerHTML = hm(d);
+    $('date').innerHTML = WEEKDAYS_LONG[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()];
+  }
+
+  function renderStatus() {
+    var s = $('status');
+    if (!state.lastOk) { s.innerHTML = 'Lade Daten …'; return; }
+    var age = (Date.now() - state.lastOk) / 60000;
+    var txt = 'Aktualisiert ' + hm(new Date(state.lastOk));
+    if (age > 30) txt = '⚠️ Keine Verbindung – Daten von ' + hm(new Date(state.lastOk));
+    s.innerHTML = txt;
+  }
+
+  function renderWeather() {
+    var wx = state.wx;
+    if (!wx) return;
+    var c = wx.current, h = wx.hourly, d = wx.daily;
+    var w = wmo(c.weather_code, c.is_day);
+    $('nowIcon').innerHTML = w.icon;
+    $('nowTemp').innerHTML = de(c.temperature_2m) + '°';
+    $('nowDesc').innerHTML = esc(w.text) + ' · gefühlt ' + de(c.apparent_temperature) + '°';
+
+    var nowS = Date.now() / 1000, hi = 0;
+    for (var i = 0; i < h.time.length; i++) { if (h.time[i] <= nowS) hi = i; else break; }
+
+    var sr = new Date(d.sunrise[0] * 1000), ss = new Date(d.sunset[0] * 1000);
+    var aqi = state.air && state.air.current ? state.air.current.european_aqi : null;
+    var pm = state.air && state.air.current ? state.air.current.pm2_5 : null;
+    var det = [
+      ['Wind', de(c.wind_speed_10m) + ' km/h ' + compass(c.wind_direction_10m)],
+      ['Böen', de(c.wind_gusts_10m) + ' km/h'],
+      ['Luftfeuchte', de(c.relative_humidity_2m) + ' %'],
+      ['Luftdruck', de(c.pressure_msl) + ' hPa'],
+      ['Heute', de(d.temperature_2m_max[0]) + '° / ' + de(d.temperature_2m_min[0]) + '° · Regen ' + de(d.precipitation_probability_max[0] || 0) + ' %'],
+      ['UV-Index', h.uv_index ? de(h.uv_index[hi] || 0, 1) + ' (max ' + de(d.uv_index_max[0] || 0, 1) + ')' : '–'],
+      ['Sonne', '↑ ' + hm(sr) + '   ↓ ' + hm(ss)],
+      ['Luftqualität', aqi != null ? 'AQI ' + de(aqi) + (pm != null ? ' · PM2,5 ' + de(pm) : '') : '–']
+    ];
+    var html = '';
+    for (var k = 0; k < det.length; k++) html += '<div class="det"><b>' + det[k][0] + '</b>' + det[k][1] + '</div>';
+    $('details').innerHTML = html;
+
+    // nächste 12 Stunden
+    var hh = '';
+    for (var j = hi + 1; j < h.time.length && j <= hi + 12; j++) {
+      var t = new Date(h.time[j] * 1000), hw = wmo(h.weather_code[j], h.is_day[j]);
+      var pp = h.precipitation_probability[j];
+      hh += '<div class="cell"><div class="t">' + pad(t.getHours()) + ' Uhr</div><div class="i">' + hw.icon +
+            '</div><div class="v">' + de(h.temperature_2m[j]) + '°</div><div class="p">' + (pp >= 20 ? pp + ' %' : '') + '</div></div>';
+    }
+    $('hours').innerHTML = hh;
+
+    // nächste Tage
+    var dd = '';
+    for (var n = 0; n < d.time.length && n < 6; n++) {
+      var dt = new Date(d.time[n] * 1000), dw = wmo(d.weather_code[n], 1);
+      var label = n === 0 ? 'Heute' : n === 1 ? 'Morgen' : WEEKDAYS[dt.getDay()];
+      var dp = d.precipitation_probability_max[n];
+      dd += '<div class="cell"><div class="t">' + label + '</div><div class="i">' + dw.icon + '</div><div class="v">' +
+            de(d.temperature_2m_max[n]) + '° <span class="lo">' + de(d.temperature_2m_min[n]) + '°</span></div><div class="p">' +
+            (dp >= 20 ? '💧 ' + dp + ' %' : '') + '</div></div>';
+    }
+    $('days').innerHTML = dd;
+
+    // Nachtmodus zwischen Sonnenuntergang und Sonnenaufgang
+    var tNow = Date.now(), night = true;
+    for (var q = 0; q < d.sunrise.length; q++) {
+      if (tNow >= d.sunrise[q] * 1000 - 1800000 && tNow <= d.sunset[q] * 1000 + 1800000) { night = false; break; }
+    }
+    document.body.className = night ? 'night' : '';
+  }
+
+  function renderDoom() {
+    var r = computeDoom();
+    var html = '';
+    for (var i = 0; i < r.factors.length; i++) {
+      var f = r.factors[i], pct = f.s == null ? 0 : Math.round(f.s * 100);
+      html += '<div class="fac row"><div class="nm">' + f.name + '</div><div class="bar"><i style="width:' + pct +
+              '%;background:' + scoreColor(f.s || 0) + '"></i></div><div class="tx">' + esc(f.txt) + '</div></div>';
+    }
+    $('factors').innerHTML = html;
+    if (r.value == null) return;
+    var lv = level(r.value);
+    $('doomVal').innerHTML = r.value;
+    $('doomVal').style.color = lv[3];
+    $('doomLabel').innerHTML = lv[1];
+    $('doomLabel').style.color = lv[3];
+    $('doomSub').innerHTML = lv[2];
+    $('marker').style.left = Math.max(0, Math.min(100, r.value)) + '%';
+  }
+
+  function renderAll() { renderWeather(); renderDoom(); renderStatus(); }
+
+  /* ---------- Daten holen ---------- */
+  function q(lat, lon) { return 'latitude=' + lat.toFixed(4) + '&longitude=' + lon.toFixed(4); }
+
+  function fetchWeather(cb) {
+    var url = 'https://api.open-meteo.com/v1/forecast?' + q(LOC.lat, LOC.lon) +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,pressure_msl,is_day' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,precipitation,wind_gusts_10m,uv_index,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset' +
+      '&timezone=auto&timeformat=unixtime&forecast_days=7';
+    getJSON(url, function (err, data) {
+      if (!err && data && data.current) {
+        state.wx = data; state.lastOk = Date.now();
+        store.set('ws_cache_wx', JSON.stringify(data));
+      }
+      if (cb) cb(err);
+      renderAll();
+    });
+    getJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + q(LOC.lat, LOC.lon) + '&current=european_aqi,pm2_5,pm10&timezone=auto',
+      function (err, data) { if (!err && data) state.air = data; renderAll(); });
+  }
+
+  function fetchExtras() {
+    getJSON('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json', function (err, data) {
+      if (!err && data && data.length) {
+        var last = data[data.length - 1];
+        var kp = last.estimated_kp != null ? last.estimated_kp : last.kp_index;
+        if (typeof kp === 'number') state.kp = kp;
+      }
+      renderDoom();
+    });
+    getJSON('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson', function (err, data) {
+      if (!err && data && data.features) state.quakes = data;
+      renderDoom();
+    });
+  }
+
+  /* ---------- Ort ändern ---------- */
+  function changePlace() {
+    var name = window.prompt('Welcher Ort? (z. B. München, Hamburg, Wien)', LOC.name);
+    if (!name) return;
+    $('status').innerHTML = 'Suche „' + esc(name) + '“ …';
+    getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&name=' + encodeURIComponent(name), function (err, data) {
+      if (err || !data || !data.results || !data.results.length) { window.alert('Ort nicht gefunden.'); renderStatus(); return; }
+      var r = data.results[0];
+      LOC = { lat: r.latitude, lon: r.longitude, name: r.name };
+      store.set('ws_loc', JSON.stringify(LOC));
+      showPlace();
+      state.wx = null; state.air = null;
+      fetchWeather(); fetchExtras();
+    });
+  }
+  function showPlace() { $('place').innerHTML = esc(LOC.name) + '<span>ändern</span>'; }
+
+  /* ---------- Dauerbetrieb ---------- */
+  // Inhalt alle 5 Minuten um ein paar Pixel verschieben (gegen Einbrennen)
+  function shiftPixels() {
+    var x = Math.round(Math.random() * 12 - 6), y = Math.round(Math.random() * 12 - 6);
+    var t = 'translate(' + x + 'px,' + y + 'px)';
+    $('app').style.webkitTransform = t; $('app').style.transform = t;
+  }
+  // Alle 6 Stunden neu laden, aber nur wenn das Netz geht (sonst bliebe der Bildschirm leer)
+  function safeReload() {
+    getJSON('https://api.open-meteo.com/v1/forecast?' + q(LOC.lat, LOC.lon) + '&current=temperature_2m', function (err) {
+      if (!err) location.reload();
+    });
+  }
+
+  /* ---------- Start ---------- */
+  loadLocation();
+  showPlace();
+  $('place').onclick = changePlace;
+  try { var cached = store.get('ws_cache_wx'); if (cached) state.wx = JSON.parse(cached); } catch (e) {}
+  renderClock();
+  renderAll();
+  fetchWeather();
+  fetchExtras();
+  setInterval(renderClock, 1000);
+  setInterval(renderStatus, 60000);
+  setInterval(fetchWeather, WEATHER_EVERY);
+  setInterval(fetchExtras, EXTRA_EVERY);
+  setInterval(renderDoom, 60000);
+  setInterval(shiftPixels, 5 * 60 * 1000);
+  setInterval(safeReload, RELOAD_EVERY);
+})();
+</script>
+</body>
+</html>
